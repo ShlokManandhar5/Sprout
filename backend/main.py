@@ -1,6 +1,8 @@
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
+from database import engine
 
 app = FastAPI(
     title="Sprout API",
@@ -30,3 +32,9 @@ def health_check():
     return {
         "status": "healthy"
     }
+
+@app.get("/db-check")
+def db_check():
+    with engine.connect() as connection:
+        name = connection.execute(text("SELECT current_database()")).scalar()
+    return {"database": name}
